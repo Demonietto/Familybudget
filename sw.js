@@ -1,6 +1,6 @@
 // Service worker: cache-first app shell. VERSION must equal APP_VERSION in js/config.js
 // (tests/installability.test.js checks it); bump both to ship an update.
-const VERSION = '1.1.7';
+const VERSION = '1.1.10';
 const CACHE = `spese-${VERSION}`;
 
 // Every file under pwa/ except sw.js (checked by tests/installability.test.js).
