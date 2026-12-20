@@ -231,6 +231,9 @@ svg.icon { width: 24px; height: 24px; display: block; }
   text-overflow: ellipsis;
 }
 .cat-amount { font-size: 11px; line-height: 13px; font-weight: 600; white-space: nowrap; }
+/* Budget beside the amount; wraps under it when the cell is too narrow. */
+.cat-figures { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 3px; max-width: 100%; }
+.cat-budget { font-size: 10px; line-height: 13px; font-weight: 600; white-space: nowrap; color: var(--amber); }
 
 .ring-wrap {
   grid-area: 2 / 2 / 5 / 5;

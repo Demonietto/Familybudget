@@ -7,6 +7,7 @@ import { categoryDot, openExpenseForm } from './expense-form.js';
 import { formatEUR } from '../domain/money.js';
 import { addMonths, monthLabel } from '../domain/dates.js';
 import { computeMonthlyBalance } from '../domain/balance.js';
+import { computeBudgets } from '../domain/budget.js';
 import { usersOrDefault } from '../store.js';
 
 const PERIMETER = 16;
@@ -138,11 +139,16 @@ export async function renderHome(app) {
   const total = rows.reduce((n, r) => n + r.importo, 0);
   const cells = buildCells(state.categories, rows);
   const balance = computeMonthlyBalance(rows, usersOrDefault(state));
+  // Same budgets as the Budget page (manual, otherwise estimated), shown in whole euros.
+  const budgets = computeBudgets(await app.repo.allExpenses(), await app.repo.listBudgets(), state.categories, state.month);
+  const budgetOf = new Map(budgets.rows.filter((r) => r.effective).map((r) => [r.categoria, r.effective.amount]));
 
   const grid = h('div', { class: 'home-grid' });
   cells.forEach((cell, i) => {
     const [row, col] = CELLS[i];
     const lit = cell.amount > 0;
+    const budget = budgetOf.get(cell.cat.id);
+    const budgetText = budget ? Math.round(budget / 100).toLocaleString('it-IT') : null;
     const press = cell.overflow ? null : longPress(() => {
       app.store.set({ listCategory: cell.cat.id });
       app.navigate('#/movimenti');
@@ -151,7 +157,7 @@ export async function renderHome(app) {
       type: 'button',
       class: ['cat-cell', lit ? null : 'dimmed'],
       style: { gridRow: String(row), gridColumn: String(col) },
-      'aria-label': `${cell.cat.nome} ${formatEUR(cell.amount)}`,
+      'aria-label': `${cell.cat.nome} ${formatEUR(cell.amount)}${budget ? `, budget ${formatEUR(budget)}` : ''}`,
       onClick: () => {
         if (press && press.consume()) return;
         if (cell.overflow) openOthers(app, cell);
@@ -160,7 +166,9 @@ export async function renderHome(app) {
     },
     categoryDot(cell.cat, { lit }),
     h('span', { class: 'cat-label' }, cell.cat.nome),
-    h('span', { class: 'cat-amount', style: lit ? { color: cell.cat.colore } : { color: '#6b7280' } }, formatEUR(cell.amount)));
+    h('span', { class: 'cat-figures' },
+      h('span', { class: 'cat-amount', style: lit ? { color: cell.cat.colore } : { color: '#6b7280' } }, formatEUR(cell.amount)),
+      budgetText ? h('span', { class: 'cat-budget' }, `/ ${budgetText}`) : null));
     if (press) press.attach(el);
     grid.append(el);
   });

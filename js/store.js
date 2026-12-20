@@ -20,6 +20,8 @@ export const store = {
     // Movimenti filters; they survive month changes.
     listCategory: null,
     listPayer: null,
+    // Saldi: 'mese' or 'anno' (the year of state.month); kept across month changes.
+    saldiPeriod: 'mese',
     // Riepilogo {period:'mese'|'trimestre'|'anno', year, selected}; set on first open, kept across re-renders.
     summary: null,
   },
