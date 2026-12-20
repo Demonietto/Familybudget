@@ -263,6 +263,12 @@ function registerServiceWorker(slot) {
   if (!('serviceWorker' in navigator)) return;
   let updateRequested = false;
   const offer = (worker) => {
+    // Apply the new version at once, unless a spesa is being entered: then ask (the banner).
+    if (!document.querySelector('.screen-overlay')) {
+      updateRequested = true;
+      worker.postMessage({ type: 'SKIP_WAITING' });
+      return;
+    }
     slot.replaceChildren(h('div', { class: 'banner info' },
       h('span', null, 'Nuova versione disponibile'),
       h('button', {
@@ -279,6 +285,10 @@ function registerServiceWorker(slot) {
     window.location.reload();
   });
   navigator.serviceWorker.register('./sw.js').then((reg) => {
+    // Look for a new version every time the app is brought back to the foreground.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
     if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const worker = reg.installing;
