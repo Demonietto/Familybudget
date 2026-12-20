@@ -707,3 +707,6 @@ button.switch[aria-checked="true"]::after { transform: translateX(20px); }
 .icon-opt svg.icon { width: 20px; height: 20px; }
 .icon-opt[aria-pressed="true"] { border-color: var(--accent); }
 .cat-preview { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.card > .balance-result { padding: 4px 8px 14px; }
+.card > .balance-result + .small { margin-top: 2px; text-align: center; }
+.card > .small:first-child { text-align: center; }

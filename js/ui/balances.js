@@ -65,11 +65,18 @@ async function renderYear(app, toggle) {
       h('span', { class: 'muted' }, `${SHORT_MONTHS[Number(m) - 1]} \u00b7 ${formatEUR(mb.total)}`),
       h('strong', null, mb.message));
   });
+  const mb = computeMonthlyBalance(byMonth.get(state.month.slice(5, 7)) || [], users);
+  const [first, ...others] = summaryCards(b, "Totale dell'anno");
   return h('section', null,
     yearBar(app, year),
     h('h2', { class: 'screen-title' }, 'Saldi'),
     toggle,
-    ...summaryCards(b, "Totale dell'anno"),
+    h('div', { class: 'card' },
+      h('div', { class: 'muted small' }, `Anno ${year}`),
+      h('div', { class: 'balance-result' }, b.message),
+      h('div', { class: 'muted small' }, `${SHORT_MONTHS[Number(state.month.slice(5, 7)) - 1]} ${year}`),
+      h('div', { class: 'balance-result' }, mb.message)),
+    ...others,
     h('div', { class: 'card' },
       h('h3', null, 'Mese per mese'),
       ...(lines.length ? lines : [h('p', { class: 'muted small' }, 'Nessuna spesa in questo anno')])),
@@ -82,11 +89,21 @@ export async function renderBalances(app) {
   const toggle = periodToggle(app, state.saldiPeriod || 'mese');
   if (state.saldiPeriod === 'anno') return renderYear(app, toggle);
   const rows = await app.repo.listMonth(state.month);
-  const b = computeMonthlyBalance(rows, usersOrDefault(state));
+  const users = usersOrDefault(state);
+  const b = computeMonthlyBalance(rows, users);
+  const year = state.month.slice(0, 4);
+  const yearRows = (await app.repo.allExpenses()).filter((r) => typeof r.data === 'string' && r.data.slice(0, 4) === year);
+  const yb = computeMonthlyBalance(yearRows, users);
+  const [first, ...others] = summaryCards(b, 'Totale del mese');
   return attachSwipe(h('section', null,
     monthBar(app),
     h('h2', { class: 'screen-title' }, 'Saldi'),
     toggle,
-    ...summaryCards(b, 'Totale del mese'),
+    h('div', { class: 'card' },
+      h('div', { class: 'muted small' }, 'Questo mese'),
+      h('div', { class: 'balance-result' }, b.message),
+      h('div', { class: 'muted small' }, `Da inizio ${year}`),
+      h('div', { class: 'balance-result' }, yb.message)),
+    ...others,
     footnote()), app);
 }

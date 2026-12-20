@@ -1,6 +1,6 @@
 // Shared constants. No DOM access: imported by Node tests too.
 
-export const APP_VERSION = '1.1.8';
+export const APP_VERSION = '1.1.9';
 
 // Must stay identical to DEFAULT_CATEGORIES in apps-script/Code.gs.
 export const DEFAULT_CATEGORIES = [
